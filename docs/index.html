@@ -71,16 +71,16 @@
     <!-- Mode Tabs (Empleos vs Freelance vs Proyectos Pequeños) -->
     <section class="flex flex-wrap items-center gap-2">
       <button type="button" data-job-type="job" class="type-tab px-4 py-2 text-sm font-semibold rounded-xl bg-sky-500/20 text-sky-300 border border-sky-500/40 cursor-pointer">
-        💼 Empleos Remotos
+        💼 Empleos Remotos <span id="tab-count-job" class="ml-1 text-xs opacity-75"></span>
       </button>
       <button type="button" data-job-type="freelance" class="type-tab px-4 py-2 text-sm font-semibold rounded-xl bg-slate-900 text-slate-300 border border-slate-800 hover:bg-slate-800 cursor-pointer">
-        🚀 Freelance / Proyectos
+        🚀 Freelance / Proyectos <span id="tab-count-freelance" class="ml-1 text-xs opacity-75"></span>
       </button>
       <button type="button" data-job-type="small_project" class="type-tab px-4 py-2 text-sm font-semibold rounded-xl bg-slate-900 text-slate-300 border border-slate-800 hover:bg-slate-800 cursor-pointer">
-        🛠️ Proyectos Pequeños
+        🛠️ Proyectos Pequeños <span id="tab-count-small_project" class="ml-1 text-xs opacity-75"></span>
       </button>
       <button type="button" data-job-type="all" class="type-tab px-4 py-2 text-sm font-semibold rounded-xl bg-slate-900 text-slate-300 border border-slate-800 hover:bg-slate-800 cursor-pointer">
-        Todos
+        Todos <span id="tab-count-all" class="ml-1 text-xs opacity-75"></span>
       </button>
     </section>
 
@@ -382,6 +382,10 @@
           status: overrides[String(j.id)] || j.status,
         }));
         const byType = state.jobType === 'all' ? merged : merged.filter((j) => j.job_type === state.jobType);
+        document.getElementById('tab-count-job').textContent = '(' + merged.filter((j) => j.job_type === 'job').length + ')';
+        document.getElementById('tab-count-freelance').textContent = '(' + merged.filter((j) => j.job_type === 'freelance').length + ')';
+        document.getElementById('tab-count-small_project').textContent = '(' + merged.filter((j) => j.job_type === 'small_project').length + ')';
+        document.getElementById('tab-count-all').textContent = '(' + merged.length + ')';
         const scored = byType.filter((j) => j.match_score !== null);
         stats = {
           total: byType.length,
