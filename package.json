@@ -1,0 +1,30 @@
+{
+  "name": "empleo-radar",
+  "version": "1.0.0",
+  "description": "Sistema local en Node.js + TypeScript para búsqueda, filtrado, calificación con Gemini y redacción de propuestas para vacantes remotas y freelance.",
+  "type": "module",
+  "scripts": {
+    "scan": "tsx src/scan.ts",
+    "freelance": "tsx src/freelance.ts",
+    "small": "tsx src/smallProjects.ts",
+    "export:static": "tsx src/exportStatic.ts",
+    "ui": "tsx src/ui.ts",
+    "build": "tsc --noEmit",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@google/genai": "^2.29.1",
+    "better-sqlite3": "^12.4.1",
+    "dotenv": "^16.4.7",
+    "express": "^5.1.0",
+    "rss-parser": "^3.13.0",
+    "zod": "^3.24.2"
+  },
+  "devDependencies": {
+    "@types/better-sqlite3": "^7.6.13",
+    "@types/express": "^5.0.1",
+    "@types/node": "^22.13.10",
+    "tsx": "^4.19.3",
+    "typescript": "^5.8.2"
+  }
+}

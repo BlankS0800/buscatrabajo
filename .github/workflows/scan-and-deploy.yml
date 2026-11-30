@@ -1,0 +1,94 @@
+name: Scan & Deploy GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '0 */12 * * *'
+  workflow_dispatch:
+    inputs:
+      scan_type:
+        description: 'Tipo de escaneo a ejecutar'
+        required: true
+        default: 'small_project'
+        type: choice
+        options:
+          - small_project
+          - freelance
+          - job
+          - all
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  scan-and-build:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Restore SQLite cache
+        uses: actions/cache@v4
+        with:
+          path: data/jobs.db
+          key: jobs-db-${{ github.run_id }}
+          restore-keys: |
+            jobs-db-
+
+      - name: Run Empleos scan (Gemini)
+        if: |
+          (github.event_name == 'schedule' || github.event.inputs.scan_type == 'job' || github.event.inputs.scan_type == 'all') &&
+          secrets.GEMINI_API_KEY != ''
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: npm run scan
+
+      - name: Run Freelance scan (Gemini)
+        if: |
+          (github.event_name == 'schedule' || github.event.inputs.scan_type == 'freelance' || github.event.inputs.scan_type == 'all') &&
+          secrets.GEMINI_API_KEY != ''
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: npm run freelance
+
+      - name: Run Small Projects scan (0 tokens Gemini)
+        if: |
+          github.event_name == 'schedule' ||
+          github.event_name == 'push' ||
+          github.event.inputs.scan_type == 'small_project' ||
+          github.event.inputs.scan_type == 'all'
+        run: npm run small
+
+      - name: Export static dashboard (docs/)
+        run: npm run export:static
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: docs
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
