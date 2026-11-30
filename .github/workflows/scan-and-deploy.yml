@@ -55,20 +55,26 @@ jobs:
             jobs-db-
 
       - name: Run Empleos scan (Gemini)
-        if: |
-          (github.event_name == 'schedule' || github.event.inputs.scan_type == 'job' || github.event.inputs.scan_type == 'all') &&
-          secrets.GEMINI_API_KEY != ''
+        if: github.event_name == 'schedule' || github.event.inputs.scan_type == 'job' || github.event.inputs.scan_type == 'all'
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-        run: npm run scan
+        run: |
+          if [ -n "$GEMINI_API_KEY" ]; then
+            npm run scan
+          else
+            echo "GEMINI_API_KEY no configurado; omitiendo npm run scan."
+          fi
 
       - name: Run Freelance scan (Gemini)
-        if: |
-          (github.event_name == 'schedule' || github.event.inputs.scan_type == 'freelance' || github.event.inputs.scan_type == 'all') &&
-          secrets.GEMINI_API_KEY != ''
+        if: github.event_name == 'schedule' || github.event.inputs.scan_type == 'freelance' || github.event.inputs.scan_type == 'all'
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-        run: npm run freelance
+        run: |
+          if [ -n "$GEMINI_API_KEY" ]; then
+            npm run freelance
+          else
+            echo "GEMINI_API_KEY no configurado; omitiendo npm run freelance."
+          fi
 
       - name: Run Small Projects scan (0 tokens Gemini)
         if: |
